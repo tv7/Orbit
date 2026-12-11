@@ -165,8 +165,16 @@ void Backend::buildState() {
 
     // Accounts + a stable color per account by position.
     std::vector<Account> accts;
+    // One store's failure (an unreadable folder, a file it cannot parse) leaves that
+    // store empty for this scan; it must not end the app (this runs on a worker thread).
+    auto guarded = [](const char* what, auto&& f) -> decltype(f()) {
+        try { return f(); }
+        catch (const std::exception& e) { qWarning("ORBIT: %s failed: %s", what, e.what()); }
+        catch (...) { qWarning("ORBIT: %s failed", what); }
+        return {};
+    };
     for (auto& s : storeImpls_) {
-        auto a = s->accounts();
+        auto a = guarded("account scan", [&] { return s->accounts(); });
         accts.insert(accts.end(), a.begin(), a.end());
     }
     std::map<std::string, QString> color;
@@ -206,7 +214,7 @@ void Backend::buildState() {
     std::map<Store, int> storeCounts;        // store -> #games (sidebar STORES panel)
     std::map<qint64, GameRef> index;         // routing id -> game, for play/cover
     for (auto& s : storeImpls_) {
-        for (const auto& g : s->scan()) {
+        for (const auto& g : guarded("library scan", [&] { return s->scan(); })) {
             storeCounts[g.store]++;
             GameRow r;
             r.store = g.store;

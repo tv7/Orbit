@@ -122,3 +122,23 @@ TEST_CASE(xbox_scan_finds_games_under_roots) {
     CHECK_EQ(games[0].launchId, std::string("Studio.Forsaken_8wekyb3d8bbwe!Game"));
     CHECK_EQ(games[0].appid, static_cast<int64_t>(0));
 }
+
+// A root whose folder name is Arabic (or any script outside the PC's ANSI code
+// page). The scan used to crash here: std::filesystem read ORBIT's UTF-8 strings
+// in the ANSI code page, and path::string() threw on characters it lacks.
+TEST_CASE(xbox_scan_handles_arabic_folder_names) {
+    const std::string arabic = "\xd8\xa3\xd9\x84\xd8\xb9\xd8\xa7\xd8\xa8";   // UTF-8 for an Arabic word ("games")
+    fs::path root = fs::temp_directory_path()
+        / fs::u8path("ss_xbox_" + arabic + "_" + std::to_string(ss::test::procId()) + "_" + std::to_string(rand()));
+    fs::path content = root / fs::u8path(arabic + " Forsaken") / "Content";
+    fs::create_directories(content);
+    std::ofstream(content / "MicrosoftGame.config", std::ios::binary) << R"(<Game>
+        <Identity Name="Studio.Forsaken" Publisher="CN=Microsoft Corporation, O=Microsoft Corporation, L=Redmond, S=Washington, C=US" />
+        <ShellVisuals DefaultDisplayName="Forsaken" />
+        <Executable Id="Game" /></Game>)";
+
+    ss::test::setEnv("SS_XBOX_ROOTS", root.u8string());
+    auto games = makeXboxStore()->scan();
+    CHECK_EQ(games.size(), static_cast<size_t>(1));
+    if (!games.empty()) CHECK_EQ(fs::exists(fs::u8path(games[0].installdir)), true);
+}

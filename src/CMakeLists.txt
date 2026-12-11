@@ -55,6 +55,12 @@ file(GLOB TEST_SOURCES tests/test_*.cpp tests/test_runner.cpp)
 add_executable(sstests ${TEST_SOURCES})
 target_link_libraries(sstests PRIVATE sscore)
 add_test(NAME sstests COMMAND sstests)
+# Windows: UTF-8 as the process code page (ui/orbit.manifest), so paths outside the
+# PC's ANSI code page (Arabic folder names, say) work in every narrow-text file API.
+if(WIN32)
+    target_sources(ssdiag PRIVATE ui/orbit.manifest)
+    target_sources(sstests PRIVATE ui/orbit.manifest)
+endif()
 
 # --- Qt 6 GUI (optional: only if Qt6 is found) -------------------------------
 find_package(Qt6 COMPONENTS Core Gui Quick Network QUIET)
@@ -78,7 +84,7 @@ if(Qt6_FOUND)
     target_include_directories(Orbit PRIVATE ui)
     # Windows: embed orbit.ico into the exe (taskbar / Explorer / Alt-Tab icon).
     if(WIN32)
-        target_sources(Orbit PRIVATE ui/orbit.rc)
+        target_sources(Orbit PRIVATE ui/orbit.rc ui/orbit.manifest)
     endif()
     # Theme.qml and AppState.qml are QML singletons.
     set_source_files_properties(ui/qml/Theme.qml PROPERTIES QT_QML_SINGLETON_TYPE TRUE)

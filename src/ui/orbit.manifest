@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<!-- ORBIT keeps every path as UTF-8 text. UTF-8 as the process code page (Windows 10 1903+) makes the
+     narrow-text Windows and C++ file APIs read that text as UTF-8 too: before, a folder name outside the
+     PC's ANSI code page (Arabic on an English Windows, say) was garbled or crashed the library scan. -->
+<assembly manifestVersion="1.0" xmlns="urn:schemas-microsoft-com:asm.v1">
+  <application xmlns="urn:schemas-microsoft-com:asm.v3">
+    <windowsSettings>
+      <activeCodePage xmlns="http://schemas.microsoft.com/SMI/2019/WindowsSettings">UTF-8</activeCodePage>
+    </windowsSettings>
+  </application>
+</assembly>

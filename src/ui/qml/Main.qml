@@ -410,10 +410,12 @@ ApplicationWindow {
         property bool danger: false
         signal clicked()
         implicitWidth: 40; implicitHeight: 30; radius: 8
-        color: hov.containsMouse ? (danger ? Theme.bad : Qt.rgba(1, 1, 1, 0.08)) : "transparent"
+        // A soft dark backing at all times: a cover image runs under the title bar, and on a
+        // white one the white glyphs over a transparent button could not be seen.
+        color: hov.containsMouse ? (danger ? Theme.bad : Qt.rgba(0, 0, 0, 0.65)) : Qt.rgba(0, 0, 0, 0.45)
         Canvas {
             anchors.centerIn: parent; width: 11; height: 11
-            property color stroke: (parent.danger && hov.containsMouse) ? "#fff" : Qt.rgba(1, 1, 1, 0.6)
+            property color stroke: hov.containsMouse ? "#fff" : Qt.rgba(1, 1, 1, 0.85)
             onStrokeChanged: requestPaint()
             onPaint: { var c = getContext("2d"); c.reset(); c.strokeStyle = stroke;
                 c.lineWidth = 1.4; c.lineCap = "round";
